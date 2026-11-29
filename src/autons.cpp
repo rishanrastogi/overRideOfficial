@@ -272,10 +272,10 @@ std::string red_right_two_goalpin(bool calibrate, auto_variation var, bool get_n
     chassis.drive_distance(-4, {.heading=270, .timeout = 500});
     chassis.drive_distance(-29.5, {.min_voltage = 12, .heading = 180, .timeout = 1300});
 
-    chassis.drive_distance(27, {.min_voltage = 8, .heading = 168});
+    chassis.drive_distance(27.2, {.min_voltage = 8, .heading = 168});
     assembly.arm_auto_clamp(); // armed before swinging into the wall
     chassis.right_swing_to_angle(130, {.timeout = 500});
-    chassis.drive_distance(6);
+    chassis.drive_distance(5);
     chassis.left_swing_to_angle(180, {.timeout = 500});
     chassis.drive_distance(3, {.max_voltage = 4, .timeout = 300});
     assembly.wait_for_clamp(200); // auto-clamp grabs the pin; forces the grab after 300 ms

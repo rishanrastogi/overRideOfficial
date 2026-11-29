@@ -100,9 +100,9 @@ void Assembly::control() {
 // ---------------- Driver lift bump ----------------
 // When the driver clamps and the clamp distance sensor sees something in the claw,
 // the six-bar lifts a little so the object clears the ground.
-static const double lift_bump_detect_mm = 25;    // object must be this close to count as "in the claw" (mm)
-static const double lift_bump_revs      = 0.1;  // how far to raise the lift (motor revs, same units as autons)
-static const double lift_bump_volts     = 8;     // how hard to raise it
+static const double lift_bump_detect_mm = 40;    // object must be this close to count as "in the claw" (mm)
+static const double lift_bump_revs      = 0.08;  // how far to raise the lift (motor revs, same units as autons)
+static const double lift_bump_volts     = 12;     // how hard to raise it
 static bool lift_bump_active = false;            // true while the bump is moving; R1/R2 cancel it
 
 static void start_lift_bump() {
@@ -160,12 +160,14 @@ void Assembly::sixBarControl(){
     }
 
     if (Controller.ButtonR1.pressing()) {
-        sixbar_left.spin(fwd, 12, volt);
-        sixbar_right.spin(reverse, 12, volt);
+        sixbar_left.spin(fwd, 9, volt);
+        sixbar_right.spin(reverse, 9, volt);
     } 
     else if (Controller.ButtonR2.pressing()) {
-        sixbar_left.spin(reverse, 3, volt);
-        sixbar_right.spin(fwd, 3, volt);
+        // Lowering speed (volts): lower = slower. Gravity helps, so keep this small.
+        const double lift_lower_volts = 2;
+        sixbar_left.spin(reverse, lift_lower_volts, volt);
+        sixbar_right.spin(fwd, lift_lower_volts, volt);
     } 
     else{
         sixbar_left.stop();
