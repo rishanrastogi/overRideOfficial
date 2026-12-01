@@ -111,6 +111,7 @@ private:
 
     std::string output;
     std::string description_output;
+    std::string selected_auton_name; // name of the auton the toggles currently select, shown on the controller selector
     auto_variation var = auto_variation::ONE;
 
     bool is_showing_auton;

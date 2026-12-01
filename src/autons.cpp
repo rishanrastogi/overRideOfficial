@@ -62,8 +62,8 @@ static void drive_to_pin(float X_position, float Y_position, float max_distance 
 /* When creating autons with odometry, use a path planner, https://path.jerryio.com/.
 If your robot is not lining up with the points, double check you set up your odometry correctly */
 
-std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_left_winpoint";
+std::string blue_close_winpoint(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_close_winpoint";
 
     // Mirror autons here
 
@@ -86,8 +86,8 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
 }
 
 //wall pin nearside auton
-std::string blue_left_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_left_two_goalpin";
+std::string blue_close_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_close_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(0, 0, 0);
@@ -159,7 +159,7 @@ std::string blue_left_two_goalpin(bool calibrate, auto_variation var, bool get_n
 }
 
 //standing pin far side code
-std::string blue_left_two_goalpin_standingpin(bool calibrate, auto_variation var, bool get_name){
+std::string blue_close_two_goalpin_standingpin(bool calibrate, auto_variation var, bool get_name){
     
     assembly.claw_grab(); // hold the preload (claw starts physically open at power-on)
     assembly.toggle.setVelocity(100,percent);
@@ -225,8 +225,8 @@ std::string blue_left_two_goalpin_standingpin(bool calibrate, auto_variation var
 
 
 //wall pin far side code - this the one max wants to run
-std::string red_right_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_right_two_goalpin";
+std::string red_far_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_far_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -314,8 +314,8 @@ std::string red_right_two_goalpin(bool calibrate, auto_variation var, bool get_n
 
 
 //wall pin near side code
-std::string red_left_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_left_two_goalpin";
+std::string red_close_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_close_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -383,8 +383,8 @@ std::string red_left_two_goalpin(bool calibrate, auto_variation var, bool get_na
 }
 
 
-std::string blue_left_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_left_elim";
+std::string blue_close_elim(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_close_elim";
 
     // Mirror autons here
 
@@ -399,11 +399,8 @@ std::string blue_left_elim(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
-
-
-// PLACEHOLDER: blue right two goalpin auton isn't written yet (does nothing). Needed so the project links.
-std::string blue_right_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_right_two_goalpin";
+std::string blue_far_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_far_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -413,82 +410,8 @@ std::string blue_right_two_goalpin(bool calibrate, auto_variation var, bool get_
 
     return "";
 }
-
-//old standing pin far side code
-// std::string blue_right_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-//     if (get_name) return "su: left on roller touching";
-
-//     if (calibrate) {
-//         chassis.set_coordinates(-66.013, -8.701, 0);
-
-//         return "";
-//     }
-//     assembly.toggle.setVelocity(100,percent);
-//     assembly.flip_toggle_to_blue();
-
-//     chassis.drive_distance(6.5);
-
-//     assembly.sixbar_left.spinFor(fwd, 0.25, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.25, rev, 6, volt, false);
-
-//     chassis.right_swing_to_angle(270); //swing into cup
-//     chassis.drive_distance(7, {.timeout = 700});
-
-//     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false);
-//     assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3.5, volt);
-//     wait(0.1,seconds);
-//     assembly.claw.open();
-//     wait(0.75,seconds);
-
-//     chassis.drive_distance(-2);
-//     wait(0.1,seconds);
-//     chassis.drive_distance(1.75);
-//     chassis.drive_distance(-8.5,{.heading=180});
-//     chassis.turn_to_angle(225);
-//     chassis.drive_distance(18.75);
-//     chassis.right_swing_to_angle(180,{.timeout = 500}); //get to side pin
-//     chassis.drive_distance(1,{.timeout = 100});
-//     assembly.claw.close();
-//     wait(0.15,seconds);
-    
-//     assembly.sixbar_left.spinFor(fwd, 0.45, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.45, rev, 6, volt);
-//     chassis.turn_to_angle(260,{.timeout = 500});
-//     chassis.drive_distance(-16,{.heading=180});
-//     chassis.turn_to_angle(270);
-//     chassis.drive_distance(9.4, {.timeout = 500}); //align with goal
-    
-//     assembly.sixbar_left.spinFor(reverse, 0.35, rev, 3.5, volt, false);
-//     assembly.sixbar_right.spinFor(fwd, 0.35, rev, 3.5, volt);
-//     wait(0.15,seconds);
-//     assembly.claw.open();
-//     wait(0.1,seconds); //drop stack on
-//     chassis.drive_distance(-10);
-
-//     // chassis.drive_distance(-6, {.heading=90});
-//     // chassis.turn_to_angle(241);
-//     // chassis.drive_distance(29.5,{.heading = 241});
-//     // chassis.right_swing_to_angle(180,{.timeout = 450, .min_voltage = 12});
-//     // chassis.drive_distance(1.5,{.timeout = 100});
-//     // assembly.claw.close();
-//     // wait(0.15,seconds);
-//     // assembly.sixbar_left.spinFor(fwd, 0.4, rev, 7, volt, false);
-//     // assembly.sixbar_right.spinFor(reverse, 0.4, rev, 7, volt, false);
-//     // chassis.drive_distance(1,{.heading = 180});
-//     // chassis.turn_to_angle(0); 
-
-//     // chassis.drive_distance(15,{.timeout=300});
-//     // assembly.sixbar_left.spinFor(reverse, 0.35, rev, 4, volt, false);
-//     // assembly.sixbar_right.spinFor(fwd, 0.35, rev, 4, volt);
-//     // wait(0.15,seconds);
-//     // assembly.claw.open(); // final
-
-//     return "";
-// }
-
-// Odometry version, start is (0, 0) facing 0
-std::string blue_right_winpointV1(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_right_winpointV1";
+std::string blue_far_winpointV1(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_far_winpointV1";
 
     if (calibrate) {
         chassis.set_coordinates(0, 0, 0);
@@ -555,8 +478,8 @@ std::string blue_right_winpointV1(bool calibrate, auto_variation var, bool get_n
 
     return "";
 }
-std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue_right_elim";
+std::string blue_far_elim(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "blue_far_elim";
 
     // Mirror autons here
 
@@ -571,25 +494,8 @@ std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
-
-std::string red_left_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_left_winpoint";
-
-    // Mirror autons here
-
-    if (calibrate) {
-        // Run startup sequence that you want in pre-auton, do before field controller plug in
-        // chassis.set_coordinates(0, 0, 0);
-
-        return "";
-    }
-
-    // Place start of autonoumous here
-
-    return "";
-}
-std::string red_left_sawp(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_left_sawp";
+std::string red_close_winpoint(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_close_winpoint";
 
     // Mirror autons here
 
@@ -604,8 +510,8 @@ std::string red_left_sawp(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
-std::string red_left_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_left_elim";
+std::string red_close_sawp(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_close_sawp";
 
     // Mirror autons here
 
@@ -620,8 +526,8 @@ std::string red_left_elim(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
-std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_right_winpoint";
+std::string red_close_elim(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_close_elim";
 
     // Mirror autons here
 
@@ -636,8 +542,8 @@ std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name
 
     return "";
 }
-std::string red_right_sawp(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_right_sawp";
+std::string red_far_winpoint(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_far_winpoint";
 
     // Mirror autons here
 
@@ -652,8 +558,24 @@ std::string red_right_sawp(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
-std::string red_right_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red_right_elim";
+std::string red_far_sawp(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_far_sawp";
+
+    // Mirror autons here
+
+    if (calibrate) {
+        // Run startup sequence that you want in pre-auton, do before field controller plug in
+        // chassis.set_coordinates(0, 0, 0);
+
+        return "";
+    }
+
+    // Place start of autonoumous here
+
+    return "";
+}
+std::string red_far_elim(bool calibrate, auto_variation var, bool get_name) {
+    if (get_name) return "red_far_elim";
 
     // Mirror autons here
 
@@ -769,7 +691,7 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         assembly.sixbar_right.spinFor(fwd, 0.325, rev, 2.5, volt,false);
         // assembly.arm_auto_clamp();
         chassis.turn_to_angle(180);
-        if(i==1){assembly.claw_grab();}
+        // if(i==1){assembly.claw_grab();}
         chassis.drive_distance(10);
         chassis.drive_distance(6, {.max_voltage = 6, .timeout = 250, .heading = 180});
         assembly.claw_grab();
@@ -797,7 +719,7 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         chassis.drive_distance(-10, {.max_voltage = 6, .heading = 310, .timeout = 1000});
         // assembly.arm_auto_clamp();
         chassis.turn_to_angle(180);
-        if(i==2){assembly.claw_grab();}
+        // if(i==2){assembly.claw_grab();}
         chassis.drive_to_point(0,3);
         chassis.drive_distance(6, {.max_voltage = 6, .timeout = 500, .heading = 180});
         assembly.claw_grab();

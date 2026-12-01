@@ -18,21 +18,21 @@ void UI_auton_screen::queue_autons(bool calibrating, bool set_description) {
 
     if (off_skills) { output = skills(calibrating, var, set_description); return; }
 
-    if (!red_blue && !rings_goal && !quals_elims && !off_sawp) { output = blue_left_winpoint(calibrating, var, set_description); return; }
-    if (!red_blue && !rings_goal && !quals_elims &&  off_sawp) { output = blue_left_two_goalpin(calibrating, var, set_description); return; }
-    if (!red_blue && !rings_goal &&  quals_elims && !off_sawp) { output = blue_left_elim(calibrating, var, set_description); return; }
+    if (!red_blue && !rings_goal && !quals_elims && !off_sawp) { output = blue_close_winpoint(calibrating, var, set_description); return; }
+    if (!red_blue && !rings_goal && !quals_elims &&  off_sawp) { output = blue_close_two_goalpin(calibrating, var, set_description); return; }
+    if (!red_blue && !rings_goal &&  quals_elims && !off_sawp) { output = blue_close_elim(calibrating, var, set_description); return; }
 
-    if (!red_blue &&  rings_goal && !quals_elims && !off_sawp) { output = blue_right_winpointV1(calibrating, var, set_description); return; }
-    if (!red_blue &&  rings_goal && !quals_elims &&  off_sawp) { output = blue_right_two_goalpin(calibrating, var, set_description); return; }
-    if (!red_blue &&  rings_goal &&  quals_elims && !off_sawp) { output = blue_right_elim(calibrating, var, set_description); return; }
+    if (!red_blue &&  rings_goal && !quals_elims && !off_sawp) { output = blue_far_winpointV1(calibrating, var, set_description); return; }
+    if (!red_blue &&  rings_goal && !quals_elims &&  off_sawp) { output = blue_far_two_goalpin(calibrating, var, set_description); return; }
+    if (!red_blue &&  rings_goal &&  quals_elims && !off_sawp) { output = blue_far_elim(calibrating, var, set_description); return; }
 
-    if ( red_blue && !rings_goal && !quals_elims && !off_sawp) { output = red_left_winpoint(calibrating, var, set_description); return; }
-    if ( red_blue && !rings_goal && !quals_elims &&  off_sawp) { output = red_left_two_goalpin(calibrating, var, set_description); return; }
-    if ( red_blue && !rings_goal &&  quals_elims && !off_sawp) { output = red_left_elim(calibrating, var, set_description); return; }
+    if ( red_blue && !rings_goal && !quals_elims && !off_sawp) { output = red_close_winpoint(calibrating, var, set_description); return; }
+    if ( red_blue && !rings_goal && !quals_elims &&  off_sawp) { output = red_close_two_goalpin(calibrating, var, set_description); return; }
+    if ( red_blue && !rings_goal &&  quals_elims && !off_sawp) { output = red_close_elim(calibrating, var, set_description); return; }
 
-    if ( red_blue &&  rings_goal && !quals_elims && !off_sawp) { output = red_right_winpoint(calibrating, var, set_description); return; }
-    if ( red_blue &&  rings_goal && !quals_elims &&  off_sawp) { output = red_right_two_goalpin(calibrating, var, set_description); return; }
-    if ( red_blue &&  rings_goal &&  quals_elims && !off_sawp) { output = red_right_elim(calibrating, var, set_description); return; }
+    if ( red_blue &&  rings_goal && !quals_elims && !off_sawp) { output = red_far_winpoint(calibrating, var, set_description); return; }
+    if ( red_blue &&  rings_goal && !quals_elims &&  off_sawp) { output = red_far_two_goalpin(calibrating, var, set_description); return; }
+    if ( red_blue &&  rings_goal &&  quals_elims && !off_sawp) { output = red_far_elim(calibrating, var, set_description); return; }
 }
 
 UI_auton_screen::UI_auton_screen() {
@@ -200,7 +200,7 @@ void UI_auton_screen::UI_crt_auton_scr() {
     
 
     auto rings_goal_tgl_lbl = UI_crt_gfx(tgl_outline_2);
-    auto rings_goal_tgl_txt = UI_crt_gfx({UI_crt_txt("Left ", 37, 76+49, auton_text_color, auton_bg_color, UI_distance_units::pixels), UI_crt_txt("Right", 155, 76+49, auton_text_color, auton_bg_color, UI_distance_units::pixels)});
+    auto rings_goal_tgl_txt = UI_crt_gfx({UI_crt_txt("Close", 37, 76+49, auton_text_color, auton_bg_color, UI_distance_units::pixels), UI_crt_txt("Far", 165, 76+49, auton_text_color, auton_bg_color, UI_distance_units::pixels)});
     
     auto quals_elims_tgl_lbl = UI_crt_gfx(tgl_outline_3);
     auto quals_elims_tgl_txt = UI_crt_gfx({UI_crt_txt("Quals ", 34, 76+49+47, auton_text_color, auton_bg_color, UI_distance_units::pixels), UI_crt_txt("Elims", 155, 76+49+47, auton_text_color, auton_bg_color, UI_distance_units::pixels)});
@@ -417,6 +417,7 @@ bool UI_auton_screen::set_description() {
     description_textbox->set_text(output);
 #endif
     description_output = output;
+    selected_auton_name = output;
     if (output == "") {
         return false;
     }
@@ -556,6 +557,10 @@ void UI_auton_screen::set_previous_selected_auto() {
     }
     restoring_from_sd = false;
     update_var_display();
+
+    // Make sure the controller selector shows a name right away, even with nothing saved on the SD card
+    queue_autons(false, true);
+    selected_auton_name = this->output;
 }
 
 void UI_auton_screen::flip_toggle_controller(std::pair<int, int> cursor_position) {
@@ -638,18 +643,19 @@ void UI_auton_screen::controller_selector_scr() {
     controller_scr_overlay.stop();
     Controller.Screen.clearScreen();
     controller_scr_overlay = vex::task([](){
-        while(1) {         
-            if (auton_scr->controller_row_max > 3) {
-                auton_scr->controller_row_max--;
-                auton_scr->controller_row_min--;
-            }
-            if (auton_scr->cursor_position.first >= 3) {
-                auton_scr->controller_row_max++;
-                auton_scr->controller_row_min++;
-            }
+        while(1) {
+            // Line 1 shows the selected auton's name; lines 2-3 show two rows of buttons,
+            // scrolling so the cursor's row is always visible.
+            const int visible_rows = 2;
+            int cursor_row = auton_scr->cursor_position.first;
+            auton_scr->controller_row_min = cursor_row >= visible_rows ? cursor_row - visible_rows + 1 : 0;
+            auton_scr->controller_row_max = auton_scr->controller_row_min + visible_rows;
+
+            Controller.Screen.setCursor(1, 1);
+            Controller.Screen.print((auton_scr->selected_auton_name + "                   ").c_str());
 
             for (size_t i = auton_scr->controller_row_min; i < auton_scr->controller_row_max; ++i) {
-                Controller.Screen.setCursor(i + 1 - auton_scr->controller_row_min, 1);
+                Controller.Screen.setCursor(i + 2 - auton_scr->controller_row_min, 1);
                 
                 for (size_t j = 0; j < auton_scr->control_panel[i].size(); ++j) {
                     std::string space = "  ";
@@ -727,7 +733,7 @@ void UI_auton_screen::enable_controller_overlay() {
         save_auton_SD();
     };
 
-    auto toggle_left_right = [this](){
+    auto toggle_close_far = [this](){
         UI_select_auton(autons::RINGS_GOAL); 
         #ifndef FAST_COMPILE
         flip_toggle(rings_goal_tgl, rings_goal); 
@@ -802,7 +808,7 @@ void UI_auton_screen::enable_controller_overlay() {
 
     control_panel = {
         {{controller_btn(false, "[Blue]", "[Red]", toggle_blue_red )},
-         {controller_btn(false, "[Left]", "[Right]", toggle_left_right)},
+         {controller_btn(false, "[Close]", "[Far]", toggle_close_far)},
          {controller_btn(false, "[Qual]", "[Elim]", toggle_qual_elim)}}, 
 
         {{controller_btn(false, "[Off]", "[Sawp]",  toggle_off_sawp )}, 
