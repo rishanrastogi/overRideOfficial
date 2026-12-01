@@ -704,7 +704,7 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         assembly.sixbar_left.spinFor(fwd, 0.125, rev, 12, volt, false); // lift the match load to get out of loader
         assembly.sixbar_right.spinFor(reverse, 0.125, rev, 12, volt);
 
-        chassis.drive_to_point(0,25, {.direction = reverse});
+        chassis.drive_to_point(0,25.5, {.direction = reverse});
         assembly.sixbar_left.spinFor(fwd, 0.3+(0.1*i), rev, 6, volt, false); // lift the match load
         assembly.sixbar_right.spinFor(reverse, 0.3+(0.1*i), rev, 6, volt, false);
         chassis.turn_to_angle(310);
@@ -727,7 +727,7 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     }
 
     wait(0.2,seconds);
-    chassis.drive_to_point(0, 57.5);
+    chassis.drive_to_point(0, 60);
     chassis.turn_to_angle(270);
     chassis.drive_distance(-10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
     assembly.flip_toggle_to_red();
