@@ -677,17 +677,18 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         assembly.claw_grab();
         return "";
     }
-
+    //toggle
     assembly.toggle.setVelocity(100,percent);
     assembly.flip_toggle_to_red();
     assembly.sixbar_left.spinFor(fwd, 0.15, rev, 6, volt, false);
     assembly.sixbar_right.spinFor(reverse, 0.15, rev, 6, volt, false);
 
+    //score preload
     chassis.drive_to_point(0.125, 8.348);
     assembly.sixbar_left.spinFor(fwd, 0.15, rev, 6, volt, false);
     assembly.sixbar_right.spinFor(reverse, 0.15, rev, 6, volt, false);
     chassis.left_swing_to_angle(90, {.timeout = 650}); //swing into cup
-    chassis.drive_distance(7.5, {.max_voltage = 12, .timeout = 750});
+    chassis.drive_distance(7.5, {.max_voltage = 8, .timeout = 750});
     chassis.drive_distance(-1.5);
     assembly.sixbar_left.spinFor(reverse, 0.35, rev, 3.5, volt, false);
     assembly.sixbar_right.spinFor(fwd, 0.35, rev, 3.5, volt);
@@ -695,6 +696,7 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     wait(0.1,seconds);
     wait(0.1,seconds);
 
+    //pick up first pin
     chassis.drive_distance(-6,{.heading = 90});
     assembly.arm_auto_clamp();
     chassis.turn_to_point(21, 38.348);
@@ -702,27 +704,30 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     chassis.drive_distance(5,{.max_voltage = 2.5});
     assembly.wait_for_clamp(200);
 
-    assembly.sixbar_left.spinFor(fwd, 0.45, rev, 6, volt, false);
-    assembly.sixbar_right.spinFor(reverse, 0.45, rev, 6, volt, false);
+
+    //score first pin
+    assembly.sixbar_left.spinFor(fwd, 0.35, rev, 6, volt, false);
+    assembly.sixbar_right.spinFor(reverse, 0.35, rev, 6, volt, false);
     chassis.turn_to_point(19.625, 24.098);
     chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
     chassis.drive_distance(-0.75);
-
-    assembly.sixbar_left.spinFor(reverse, 0.55, rev, 3, volt, false);
-    assembly.sixbar_right.spinFor(fwd, 0.55, rev, 3, volt);
+    assembly.sixbar_left.spinFor(reverse, 0.45, rev, 3, volt, false);
+    assembly.sixbar_right.spinFor(fwd, 0.45, rev, 3, volt);
     assembly.claw_release();
     wait(0.1,seconds);
     wait(0.1,seconds);
 
+    //pick up second pin
     chassis.drive_distance(-12,{.heading=90});
     assembly.arm_auto_clamp();
-    chassis.turn_to_point(32.795, 18.668);
-    chassis.drive_to_point(32.795, 18.668);
-    chassis.drive_distance(5,{.max_voltage = 4});
-    assembly.wait_for_clamp(200);
+    chassis.turn_to_point(33.995, 18.668);
+    chassis.drive_to_point(33.995, 18.668);
+    chassis.drive_distance(5,{.max_voltage = 3});
+    assembly.wait_for_clamp(300);
 
-    assembly.sixbar_left.spinFor(fwd, 0.45, rev, 6, volt, false);
-    assembly.sixbar_right.spinFor(reverse, 0.45, rev, 6, volt, false);
+    //score second pin
+    assembly.sixbar_left.spinFor(fwd, 0.55, rev, 6, volt, false);
+    assembly.sixbar_right.spinFor(reverse, 0.55, rev, 6, volt, false);
     chassis.turn_to_point(20.315, 13.368);
     chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false);
@@ -731,81 +736,108 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     wait(0.1,seconds);
     wait(0.1,seconds);
 
+    //go to loader
     chassis.drive_to_point(50, 13.368, {.direction = reverse});
-    assembly.arm_auto_clamp();
-    assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false); // lower the arm for the loader
-    assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3.5, volt, false);
+    assembly.sixbar_left.spinFor(reverse, 0.35, rev, 3.5, volt, false); // lower the arm for the loader
+    assembly.sixbar_right.spinFor(fwd, 0.35, rev, 3.5, volt, false);
     chassis.turn_to_angle(175);
+    assembly.claw_release();
     wait(0.1,seconds);
+    assembly.arm_auto_clamp();
     chassis.drive_distance(14);
     wait(0.1,seconds);
-    assembly.wait_for_clamp(200);
+    assembly.wait_for_clamp(300);
 
-    for(int i = 0; i < 3; i++){ // first loader loop
+    for(int i = 0; i < 2; i++){ // first loader loop
         chassis.set_coordinates(0, 0, chassis.get_absolute_heading()); // RESET THE COORDS ONCE IN THE LOADER, keep current heading
+        assembly.sixbar_left.spinFor(fwd, 0.125, rev, 12, volt, false); // lift the match load to get out of loader
+        assembly.sixbar_right.spinFor(reverse, 0.125, rev, 12, volt);
 
         chassis.drive_to_point(0,12, {.direction = reverse});
         chassis.turn_to_angle(270);
-        assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt, false); // lift the match load
-        assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false);
+        assembly.sixbar_left.spinFor(fwd, 0.50+(0.15*i), rev, 6, volt, false); // lift the match load
+        assembly.sixbar_right.spinFor(reverse, 0.50+(0.15*i), rev, 6, volt, false);
         chassis.drive_distance(20, {.heading = 270});
         chassis.drive_distance(10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
 
-        assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false); // lower the arm back down
-        assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt);
+        assembly.sixbar_left.spinFor(reverse, 0.3+(0.15*i), rev, 2.5, volt, false); // lower the arm back down
+        assembly.sixbar_right.spinFor(fwd, 0.3+(0.15*i), rev, 2.5, volt);
         assembly.claw_release();
         wait(0.2,seconds);
         chassis.drive_to_point(0,12,{.direction = reverse});
-        assembly.arm_auto_clamp();
+        assembly.sixbar_left.spinFor(reverse, 0.325, rev, 2.5, volt, false); // lower the arm back down
+        assembly.sixbar_right.spinFor(fwd, 0.325, rev, 2.5, volt,false);
+        // assembly.arm_auto_clamp();
         chassis.turn_to_angle(180);
         chassis.drive_distance(10);
-        chassis.drive_distance(4, {.max_voltage = 6, .timeout = 250, .heading = 180});
-        assembly.wait_for_clamp(200);
+        chassis.drive_distance(6, {.max_voltage = 6, .timeout = 250, .heading = 180});
+        assembly.close_claw();
+        // assembly.wait_for_clamp(300);
+        wait(0.3,seconds);
     }
 
-    // for(int i = 0; i < 3; i++){ // second loader loop
-    //     chassis.set_coordinates(0, 0, chassis.get_absolute_heading());
-    //     chassis.drive_to_point(0,20, {.direction = reverse});
-    //     assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt, false); // lift the match load
-    //     assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false);
-    //     chassis.turn_to_angle(310);
-    //     chassis.drive_distance(8, {.heading = 310});
-    //     chassis.drive_distance(3, {.max_voltage = 4, .heading = 310, .timeout = 500});
-        
-    //     if (i != 2){
-    //         assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false); // lower the arm back down
-    //         assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt);
-    //         assembly.claw_release();
-    //         wait(0.2,seconds);
-    //         chassis.drive_distance(-10, {.max_voltage = 6, .heading = 310, .timeout = 1000});
-    //         assembly.arm_auto_clamp();
-    //         chassis.turn_to_angle(180);
-    //         chassis.drive_distance(18);
-    //         chassis.drive_distance(6, {.max_voltage = 6, .timeout = 250, .heading = 180});
-    //         assembly.wait_for_clamp(200);
-    //     }
-    // }
+    for(int i = 0; i < 3; i++){ // second loader loop
+        chassis.set_coordinates(0, 0, chassis.get_absolute_heading());
+        assembly.sixbar_left.spinFor(fwd, 0.125, rev, 12, volt, false); // lift the match load to get out of loader
+        assembly.sixbar_right.spinFor(reverse, 0.125, rev, 12, volt);
 
-    // chassis.drive_distance(-10, {.max_voltage = 6, .heading = 310, .timeout = 1000});
-    // chassis.turn_to_angle(0);
-    // chassis.drive_to_point(-10, 60);
-    // assembly.toggle.spinFor(3, rev);
-    
-    // DELETE ALL THIS AFTER GRASSROOTS
-    chassis.set_coordinates(0, 0, chassis.get_absolute_heading()); // RESET THE COORDS ONCE IN THE LOADER, keep current heading
-    chassis.drive_to_point(0,12, {.direction = reverse});
-    chassis.turn_to_angle(270);
-    assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt, false); // lift the match load
-    assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false);
-    chassis.drive_distance(20, {.heading = 270});
-    chassis.drive_distance(10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
-    assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false); // lower the arm back down
-    assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt);
-    assembly.claw_release();
+        chassis.drive_to_point(0,25, {.direction = reverse});
+        assembly.sixbar_left.spinFor(fwd, 0.3+(0.1*i), rev, 6, volt, false); // lift the match load
+        assembly.sixbar_right.spinFor(reverse, 0.3+(0.1*i), rev, 6, volt, false);
+        chassis.turn_to_angle(310);
+        chassis.drive_distance(8, {.heading = 310});
+        chassis.drive_distance(3, {.max_voltage = 4, .heading = 310, .timeout = 500});
+        chassis.drive_distance(-1);
+        assembly.sixbar_left.spinFor(reverse, 0.425+(0.1*i), rev, 3.5, volt, false); // lower the arm back down
+        assembly.sixbar_right.spinFor(fwd, 0.425+(0.1*i), rev, 3.5, volt);
+        assembly.claw_release();
+        wait(0.2,seconds);
+
+        // if(i == 0){ // tip the cup out of the way so we can stack same way
+
+        // }
+
+        chassis.drive_distance(-10, {.max_voltage = 6, .heading = 310, .timeout = 1000});
+        // assembly.arm_auto_clamp();
+        chassis.turn_to_angle(180);
+        chassis.drive_to_point(0,3);
+        chassis.drive_distance(6, {.max_voltage = 6, .timeout = 500, .heading = 180});
+        assembly.close_claw();
+        // assembly.wait_for_clamp(300);
+    }
+
     wait(0.2,seconds);
-    chassis.drive_distance(-10);
-    chassis.turn_to_angle(315);
-    chassis.drive_distance(65);
+    chassis.drive_to_point(0, 57.5);
+    chassis.turn_to_angle(270);
+    chassis.drive_distance(-10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
+    assembly.flip_toggle_to_red();
+    assembly.sixbar_left.spinFor(fwd, 0.4, rev, 8, volt, false); 
+    assembly.sixbar_right.spinFor(reverse, 0.4, rev, 8, volt, false);
+
+    // get to middle loader and score
+    chassis.drive_distance(55, {.min_voltage = 12, .heading = 270, .timeout = 2000});
+    wait(0.1,seconds);
+    chassis.drive_distance(10, {.max_voltage = 6, .heading = 270, .timeout = 1500});
+    wait(0.2,seconds);
+    assembly.sixbar_left.spinFor(reverse, 0.4, rev, 3.5, volt, false); 
+    assembly.sixbar_right.spinFor(fwd, 0.4, rev, 3.5, volt);
+    assembly.claw_release();
+    
+    // // DELETE ALL THIS AFTER GRASSROOTS
+    // chassis.set_coordinates(0, 0, chassis.get_absolute_heading()); // RESET THE COORDS ONCE IN THE LOADER, keep current heading
+    // chassis.drive_to_point(0,12, {.direction = reverse});
+    // chassis.turn_to_angle(270);
+    // assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt, false); // lift the match load
+    // assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false);
+    // chassis.drive_distance(20, {.heading = 270});
+    // chassis.drive_distance(10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
+    // assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false); // lower the arm back down
+    // assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt);
+    // assembly.claw_release();
+    // wait(0.2,seconds);
+    // chassis.drive_distance(-10);
+    // chassis.turn_to_angle(315);
+    // chassis.drive_distance(65);
 
     return "";
 }
