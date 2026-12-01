@@ -63,7 +63,7 @@ static void drive_to_pin(float X_position, float Y_position, float max_distance 
 If your robot is not lining up with the points, double check you set up your odometry correctly */
 
 std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue left winpoint";
+    if (get_name) return "blue_left_winpoint";
 
     // Mirror autons here
 
@@ -87,7 +87,7 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
 
 //wall pin nearside auton
 std::string blue_left_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "su: left on roller touching";
+    if (get_name) return "blue_left_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(0, 0, 0);
@@ -226,7 +226,7 @@ std::string blue_left_two_goalpin_standingpin(bool calibrate, auto_variation var
 
 //wall pin far side code - this the one max wants to run
 std::string red_right_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "su: left on roller touching";
+    if (get_name) return "red_right_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -315,7 +315,7 @@ std::string red_right_two_goalpin(bool calibrate, auto_variation var, bool get_n
 
 //wall pin near side code
 std::string red_left_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "su: left on roller touching";
+    if (get_name) return "red_left_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -384,7 +384,7 @@ std::string red_left_two_goalpin(bool calibrate, auto_variation var, bool get_na
 
 
 std::string blue_left_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue left elim";
+    if (get_name) return "blue_left_elim";
 
     // Mirror autons here
 
@@ -403,7 +403,7 @@ std::string blue_left_elim(bool calibrate, auto_variation var, bool get_name) {
 
 // PLACEHOLDER: blue right two goalpin auton isn't written yet (does nothing). Needed so the project links.
 std::string blue_right_two_goalpin(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue right two goalpin (empty)";
+    if (get_name) return "blue_right_two_goalpin";
 
     if (calibrate) {
         chassis.set_coordinates(-66.013, -8.701, 0);
@@ -556,7 +556,7 @@ std::string blue_right_winpointV1(bool calibrate, auto_variation var, bool get_n
     return "";
 }
 std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "blue right elim";
+    if (get_name) return "blue_right_elim";
 
     // Mirror autons here
 
@@ -573,7 +573,7 @@ std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
 }
 
 std::string red_left_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red left winpoint";
+    if (get_name) return "red_left_winpoint";
 
     // Mirror autons here
 
@@ -589,7 +589,7 @@ std::string red_left_winpoint(bool calibrate, auto_variation var, bool get_name)
     return "";
 }
 std::string red_left_sawp(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red left sawp";
+    if (get_name) return "red_left_sawp";
 
     // Mirror autons here
 
@@ -605,7 +605,7 @@ std::string red_left_sawp(bool calibrate, auto_variation var, bool get_name) {
     return "";
 }
 std::string red_left_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red left elim";
+    if (get_name) return "red_left_elim";
 
     // Mirror autons here
 
@@ -621,7 +621,7 @@ std::string red_left_elim(bool calibrate, auto_variation var, bool get_name) {
     return "";
 }
 std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red right winpoint";
+    if (get_name) return "red_right_winpoint";
 
     // Mirror autons here
 
@@ -637,7 +637,7 @@ std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name
     return "";
 }
 std::string red_right_sawp(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red right sawp";
+    if (get_name) return "red_right_sawp";
 
     // Mirror autons here
 
@@ -653,7 +653,7 @@ std::string red_right_sawp(bool calibrate, auto_variation var, bool get_name) {
     return "";
 }
 std::string red_right_elim(bool calibrate, auto_variation var, bool get_name) {
-    if (get_name) return "red right elim";
+    if (get_name) return "red_right_elim";
 
     // Mirror autons here
 
@@ -769,9 +769,10 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         assembly.sixbar_right.spinFor(fwd, 0.325, rev, 2.5, volt,false);
         // assembly.arm_auto_clamp();
         chassis.turn_to_angle(180);
+        if(i==1){assembly.claw_grab();}
         chassis.drive_distance(10);
         chassis.drive_distance(6, {.max_voltage = 6, .timeout = 250, .heading = 180});
-        assembly.close_claw();
+        assembly.claw_grab();
         // assembly.wait_for_clamp(300);
         wait(0.3,seconds);
     }
@@ -793,16 +794,13 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
         assembly.claw_release();
         wait(0.2,seconds);
 
-        // if(i == 0){ // tip the cup out of the way so we can stack same way
-
-        // }
-
         chassis.drive_distance(-10, {.max_voltage = 6, .heading = 310, .timeout = 1000});
         // assembly.arm_auto_clamp();
         chassis.turn_to_angle(180);
+        if(i==2){assembly.claw_grab();}
         chassis.drive_to_point(0,3);
         chassis.drive_distance(6, {.max_voltage = 6, .timeout = 500, .heading = 180});
-        assembly.close_claw();
+        assembly.claw_grab();
         // assembly.wait_for_clamp(300);
     }
 
@@ -822,133 +820,5 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     assembly.sixbar_left.spinFor(reverse, 0.4, rev, 3.5, volt, false); 
     assembly.sixbar_right.spinFor(fwd, 0.4, rev, 3.5, volt);
     assembly.claw_release();
-    
-    // // DELETE ALL THIS AFTER GRASSROOTS
-    // chassis.set_coordinates(0, 0, chassis.get_absolute_heading()); // RESET THE COORDS ONCE IN THE LOADER, keep current heading
-    // chassis.drive_to_point(0,12, {.direction = reverse});
-    // chassis.turn_to_angle(270);
-    // assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt, false); // lift the match load
-    // assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false);
-    // chassis.drive_distance(20, {.heading = 270});
-    // chassis.drive_distance(10, {.max_voltage = 6, .heading = 270, .timeout = 1000});
-    // assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*4), rev, 6, volt, false); // lower the arm back down
-    // assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*4), rev, 6, volt);
-    // assembly.claw_release();
-    // wait(0.2,seconds);
-    // chassis.drive_distance(-10);
-    // chassis.turn_to_angle(315);
-    // chassis.drive_distance(65);
-
     return "";
 }
-
-// std::string skills(bool calibrate, auto_variation var, bool get_name) {
-//     if (get_name) return "skills";
-
-//     // Mirror autons here
-
-// if (calibrate) {
-//         // Run startup sequence that you want in pre-auton, do before field controller plug in
-//          chassis.set_coordinates(0,0,0);
-//         return "";
-//     }
-
-//     assembly.claw_grab(); // hold the preload (claw starts physically open at power-on)
-//     assembly.toggle.setVelocity(100,percent);
-//     assembly.flip_toggle_to_red();
-
-//     assembly.sixbar_left.spinFor(fwd, 0.10, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.10, rev, 6, volt, false);
-
-//     chassis.drive_to_point(0.125, 8.348);
-//     assembly.sixbar_left.spinFor(fwd, 0.15, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.15, rev, 6, volt, false);
-//     chassis.left_swing_to_angle(90, {.timeout = 650}); //swing into cup
-//     chassis.drive_distance(7.5, {.max_voltage = 12, .timeout = 750});
-//     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false);
-//     assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3.5, volt);
-//     wait(0.1,seconds);
-//     assembly.claw_release(); // drop preload on cup. Auto-clamp won't re-grab it: re-arms once we back off 120 mm
-//     wait(0.1,seconds);
-
-    
-//     chassis.drive_distance(-6,{.heading = 90});
-//     chassis.turn_to_point(19.625, 38.348);
-//     assembly.arm_auto_clamp();
-//     chassis.drive_distance(19);
-//     chassis.drive_distance(5,{.max_voltage = 2.5});
-//     assembly.wait_for_clamp(300); 
-//     // auto-clamp grabs the first freestanding one; forces the grab after 300 ms
-//     // drive_to_pin(-27.5, -28.75,250,2.5); // fast at the first freestanding one, slow once the sensor sees it, then auto-clamp
-//     // chassis.drive_to_point(-26.5, -25.5, {.max_voltage = 8}); // get to first freestanding one
-
-//     assembly.sixbar_left.spinFor(fwd, 0.45, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.45, rev, 6, volt, false);
-//     chassis.turn_to_point(19.625, 24.098);
-//     chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
-
-//     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3, volt, false);
-//     assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3, volt);
-//     wait(0.1,seconds);
-//     assembly.claw_release(); // drop first stack on cup. Auto-clamp won't re-grab it: re-arms once we back off 120 mm
-//     wait(0.1,seconds);
-
-//     chassis.drive_distance(-12,{.heading=90});
-//     chassis.turn_to_point(32.795, 20.668);
-//     assembly.arm_auto_clamp(); // turned away from the dropped stack: ready to grab the next one
-//     chassis.drive_to_point(32.795, 20.668);
-//     chassis.drive_distance(5,{.max_voltage = 4});
-//     assembly.wait_for_clamp(300); // auto-clamp grabs the second freestanding one; forces the grab after 300 ms
-
-//     assembly.sixbar_left.spinFor(fwd, 0.45, rev, 6, volt, false);
-//     assembly.sixbar_right.spinFor(reverse, 0.45, rev, 6, volt, false);
-//     chassis.turn_to_point(20.315, 13.368);
-//     chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
-//     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false);
-//     assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3.5, volt);
-//     wait(0.1,seconds);
-//     assembly.claw_release(); // drop second stack on cup. Auto-clamp won't re-grab it: re-arms once we back off 120 mm
-//     wait(0.1,seconds);
-
-//     chassis.drive_to_point(50, 13.368, {.direction = reverse});
-//     assembly.sixbar_left.spinFor(reverse, 0.30, rev, 3.5, volt, false); // lower the arm for the loader
-//     assembly.sixbar_right.spinFor(fwd, 0.30, rev, 3.5, volt, false);
-//     chassis.turn_to_angle(175);
-//     wait(0.1,seconds);
-//     chassis.drive_distance(13);
-//     wait(0.1,seconds)
-//     assembly.arm_auto_clamp(); // facing away from the dropped stack: ready to grab the match load
-//     // chassis.drive_distance(5,{.max_voltage = 8, .timeout = 500});
-//     assembly.wait_for_clamp(300); // auto-clamp grabs the match load; forces the grab after 300 ms
-    
-//     for(int i = 0; i < 3; i++){ // first loader loop
-//         chassis.set_coordinates(0, 0, chassis.get_absolute_heading()); // RESET THE COORDS ONCE IN THE LOADER, keep current heading
-
-//         chassis.drive_to_point(0,12, {.direction = reverse});
-//         chassis.turn_to_angle(270);
-//         assembly.sixbar_left.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt, false); // lift the match load
-//         assembly.sixbar_right.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false);
-//         chassis.drive_distance(20, {.heading = 90});
-//         chassis.drive_distance(10, {.max_voltage = 6, .heading = 90, .timeout = 1000});
-
-//         assembly.sixbar_left.spinFor(reverse, 0.4+(0.1*i), rev, 6, volt, false); // lower the arm back down
-//         assembly.sixbar_right.spinFor(fwd, 0.4+(0.1*i), rev, 6, volt);
-//         wait(0.2,seconds);
-//         assembly.claw_release(); // drop the match load
-//         wait(0.2,seconds);  
-//         chassis.drive_to_point(0,-12,{.direction = reverse});
-//         assembly.arm_auto_clamp();// ready to grab the next match load
-//         chassis.turn_to_angle(0);
-//         chassis.drive_distance(10);
-//         chassis.drive_distance(4, {.max_voltage = 6, .timeout = 250, .heading = 0});
-//         assembly.wait_for_clamp(300); // auto-clamp grabs the match load; forces the grab after 300 ms
-
-//     }
-
-//     for(int i = 0; i < 3; i++){ // second loader loop
-//         chassis.set_coordinates(0, 0, chassis.get_absolute_heading());
-
-//     }
-
-//     return "";
-// }
