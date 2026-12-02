@@ -317,11 +317,11 @@ std::string red_far_two_goalpin(bool calibrate, auto_variation var, bool get_nam
     chassis.set_coordinates(0, 0, 0);
     assembly.sixbar_left.spinFor(fwd, 0.20, rev, 6, volt, false);
     assembly.sixbar_right.spinFor(reverse, 0.20, rev, 6, volt, false);
-    chassis.drive_to_point(0, 8.5, {.max_voltage = 12, .settle_error = 1, .settle_time = 75, .timeout = 1000});
+    chassis.drive_to_point(0, 7.5, {.max_voltage = 12, .settle_error = 1, .settle_time = 75, .timeout = 1000});
     wait(0.2,seconds);
     chassis.right_swing_to_angle(270, {.max_voltage = 12, .settle_error = 1, .settle_time = 100, .timeout = 1200});
     currentHeading = chassis.get_absolute_heading();
-    chassis.drive_to_point(-12.61, 8.5,{.heading = currentHeading, .max_voltage = 10, .settle_error = 1, .settle_time = 100, .timeout = 1000});
+    chassis.drive_to_point(-12.61, 7.5,{.heading = currentHeading, .max_voltage = 10, .settle_error = 1, .settle_time = 100, .timeout = 1000});
     assembly.sixbar_left.spinFor(reverse, 0.25, rev, 3.5, volt, false);
     assembly.sixbar_right.spinFor(fwd, 0.25, rev, 3.5, volt);
     assembly.claw_release();
@@ -550,16 +550,61 @@ std::string blue_far_elim(bool calibrate, auto_variation var, bool get_name) {
 std::string red_close_winpoint(bool calibrate, auto_variation var, bool get_name) {
     if (get_name) return "red_close_winpoint";
 
-    // Mirror autons here
-
     if (calibrate) {
-        // Run startup sequence that you want in pre-auton, do before field controller plug in
-        // chassis.set_coordinates(0, 0, 0);
-
+        chassis.set_coordinates(0,0,0);
+        assembly.claw_grab();
         return "";
     }
+    //toggle
+    assembly.toggle.setVelocity(100,percent);
+    assembly.flip_toggle_to_red();
+    assembly.sixbar_move(0.15, 6);
 
-    // Place start of autonoumous here
+    //score preload
+    chassis.drive_to_point(0.125, 8.348);
+    assembly.sixbar_move(0.15, 6);
+    chassis.left_swing_to_angle(90, {.timeout = 650}); //swing into cup
+    chassis.drive_distance(7.5, {.max_voltage = 8, .timeout = 750});
+    chassis.drive_distance(-1.5);
+    assembly.sixbar_move(-0.35, 3.5, true);
+    assembly.claw_release();
+    wait(0.1,seconds);
+
+    //pick up first cup
+    chassis.drive_distance(-6,{.heading = 90});
+    assembly.arm_auto_clamp();
+    chassis.turn_to_point(21, 38.348);
+    chassis.drive_distance(18);
+    chassis.drive_distance(5,{.max_voltage = 2.5});
+    assembly.wait_for_clamp(200);
+
+
+    //score first cup
+    assembly.sixbar_move(0.35, 6);
+    chassis.turn_to_point(19.625, 24.098);
+    chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
+    chassis.drive_distance(-0.75);
+    assembly.sixbar_move(-0.45, 3, true);
+    assembly.claw_release();
+    wait(0.1,seconds);
+    wait(0.1,seconds);
+
+    //pick up second cup
+    chassis.drive_distance(-12,{.heading=90});
+    assembly.arm_auto_clamp();
+    chassis.turn_to_point(33.995, 18.668);
+    chassis.drive_to_point(33.995, 18.668);
+    chassis.drive_distance(5,{.max_voltage = 3});
+    assembly.wait_for_clamp(300);
+
+    //score second cup
+    assembly.sixbar_move(0.55, 6);
+    chassis.turn_to_point(20.315, 13.368);
+    chassis.drive_distance(15,{.max_voltage = 8, .timeout = 1000});
+    assembly.sixbar_move(-0.30, 3.5, true);
+    assembly.claw_release();
+    wait(0.1,seconds);
+    wait(0.1,seconds);
 
     return "";
 }
