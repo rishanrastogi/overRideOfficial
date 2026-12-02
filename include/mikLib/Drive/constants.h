@@ -197,6 +197,7 @@ struct drive_distance_params {
 /** @brief Optional parameters for Chassis::drive_to_point(). */
 struct drive_to_point_params {
     vex::directionType direction = vex::directionType::undefined; ///< Force forward or reverse approach. Defaults to choosing automatically.
+    float heading = NAN;                             ///< If set, holds this heading the whole motion (no turning toward the point) and drives along it until reaching the target.
     float min_voltage = constants.drive_min_voltage; ///< Minimum voltage on the drive, used for chaining movements.
     float max_voltage = constants.drive_max_voltage; ///< Max voltage on the drive out of 12.
     float heading_max_voltage = constants.heading_max_voltage; ///< Max voltage for getting to heading out of 12.

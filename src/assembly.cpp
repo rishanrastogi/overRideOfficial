@@ -216,6 +216,102 @@ void Assembly::flip_toggle_to_blue() {
 }
 
 
+// ---------------- Six bar moves for autons ----------------
+// sixbar_move() starts both sides moving, then watches them (in the background, or inline if wait = true).
+// Each side ends one of three ways:
+//   reached its target   -> holds there, same as the old spinFor
+//   blocked (stuck short of the target for sixbar_stall_ms) -> lowering: coast so it rests on whatever stopped it
+//                                                           -> lifting: hold where it is, stop pushing
+//   took longer than sixbar_timeout_ms -> same as blocked
+// So an unreachable target (lowering into the floor or a goal) no longer stalls the motors until the next command.
+
+static const int    sixbar_timeout_ms     = 2000;  // give up on a move after this long
+static const int    sixbar_stall_grace_ms = 150;   // let the arm get moving before checking for a stall
+static const int    sixbar_stall_ms       = 200;   // stuck this long = blocked
+static const double sixbar_stall_pct      = 3;     // slower than this (% of max speed) counts as stuck
+static const double sixbar_near_revs      = 0.03;  // this close to the target counts as arriving, not stuck
+static const int    sixbar_loop_ms        = 10;
+
+struct SixbarSide {
+    mik::motor_group* group;
+    double target;   // where the group's average encoder should end up (rev)
+    bool finished;
+    int stuck_ms;
+};
+
+static SixbarSide sixbar_sides[2];
+static bool sixbar_lowering = false;
+static vex::task sixbar_task;
+static bool sixbar_task_running = false;
+
+static double group_speed_pct(mik::motor_group& group) {
+    double total = 0;
+    for (auto* m : group.getMotors()) total += fabs(m->velocity(vex::velocityUnits::pct));
+    return group.count() > 0 ? total / group.count() : 0;
+}
+
+static int sixbar_monitor() {
+    vex::timer move_timer;
+    while (true) {
+        bool all_finished = true;
+        int elapsed = move_timer.time(msec);
+
+        for (auto& side : sixbar_sides) {
+            if (side.finished) continue;
+            if (side.group->isDone()) { side.finished = true; continue; }
+
+            double error = fabs(side.target - side.group->averagePosition(rev));
+            bool slow = group_speed_pct(*side.group) < sixbar_stall_pct;
+            if (elapsed > sixbar_stall_grace_ms && slow && error > sixbar_near_revs) {
+                side.stuck_ms += sixbar_loop_ms;
+            } else {
+                side.stuck_ms = 0;
+            }
+
+            if (side.stuck_ms >= sixbar_stall_ms || elapsed >= sixbar_timeout_ms) {
+                side.group->stop(sixbar_lowering ? vex::brakeType::coast : vex::brakeType::hold);
+                side.finished = true;
+                continue;
+            }
+            all_finished = false;
+        }
+
+        if (all_finished) break;
+        vex::task::sleep(sixbar_loop_ms);
+    }
+    sixbar_task_running = false;
+    return 0;
+}
+
+void Assembly::sixbar_cancel() {
+    if (sixbar_task_running) sixbar_task.stop();
+    sixbar_task_running = false;
+}
+
+void Assembly::sixbar_move(double revs, double volts, bool wait) {
+    sixbar_cancel();  // a new move replaces the old one
+
+    // Left side goes up with fwd, right side goes up with reverse
+    double distance = fabs(revs);
+    vex::directionType left_dir  = revs >= 0 ? fwd : reverse;
+    vex::directionType right_dir = revs >= 0 ? reverse : fwd;
+
+    sixbar_sides[0] = {&sixbar_left,  sixbar_left.averagePosition(rev)  + revs, false, 0};
+    sixbar_sides[1] = {&sixbar_right, sixbar_right.averagePosition(rev) - revs, false, 0};
+    sixbar_lowering = revs < 0;
+
+    sixbar_left.spinFor(left_dir, distance, rev, volts, volt, false);
+    sixbar_right.spinFor(right_dir, distance, rev, volts, volt, false);
+
+    if (wait) {
+        sixbar_monitor();
+    } else {
+        sixbar_task_running = true;
+        sixbar_task = vex::task(sixbar_monitor);
+    }
+}
+
+
 // ---------------- Auto-clamp ----------------
 // Closes the claw when the clamp distance sensor sees something right at the clamp.
 // Runs as a background task during autons, alongside the normal claw.open()/claw.close() calls.

@@ -97,6 +97,7 @@ private:
     bool auto_running = false;
     bool end_card = false;
     float auto_start_time = 0;
+    float auto_end_time = 0;  // msec, 0 while the auton is still running; freezes the time on the controller
     int auto_max_time = 15;
 
     int controller_row_min = 0;

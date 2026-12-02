@@ -83,7 +83,12 @@ void Chassis::drive_to_point(float X_position, float Y_position, drive_to_point_
     // Tasks can only use data from global scope
     desired_X_position = X_position;
     desired_Y_position = Y_position;
-    desired_heading = to_deg(atan2(X_position - get_X_position(), Y_position - get_Y_position()));
+    if (std::isnan(p.heading)) {
+        desired_heading = to_deg(atan2(X_position - get_X_position(), Y_position - get_Y_position()));
+    } else {
+        mirror(p.heading, x_pos_mirrored_, y_pos_mirrored_);
+        desired_heading = p.heading;
+    }
     drive_to_point_params_buffer = p;
     
     pid = PID(p.drive_k.p, p.drive_k.i, p.drive_k.d, p.drive_k.starti, p.settle_error, p.settle_time, 0, p.timeout);
@@ -120,9 +125,16 @@ void Chassis::drive_to_point(float X_position, float Y_position, drive_to_point_
             prev_line_settled = line_settled;
 
             float desired_heading = to_deg(atan2(x - chassis.get_X_position(), y - chassis.get_Y_position()));
-            float reversed_heading = desired_heading + (p.direction == reverse ? 180 : 0); 
+            float reversed_heading = desired_heading + (p.direction == reverse ? 180 : 0);
             drive_error = hypot(x - chassis.get_X_position(), y - chassis.get_Y_position());
             float heading_error = reduce_negative_180_to_180(reversed_heading - chassis.get_absolute_heading());
+
+            const bool hold_heading = !std::isnan(p.heading);
+            if (hold_heading) {
+                // Distance to the target measured along the held heading (signed: negative = drive backwards)
+                drive_error *= cos(to_rad(reduce_negative_180_to_180(desired_heading - heading)));
+                heading_error = reduce_negative_180_to_180(heading - chassis.get_absolute_heading());
+            }
 
             // Update distance traveled
             chassis.distance_traveled += fabs(drive_error - prev_drive_error);
@@ -131,11 +143,11 @@ void Chassis::drive_to_point(float X_position, float Y_position, drive_to_point_
             prev_drive_error = drive_error;
 
             float drive_output = chassis.pid.compute(drive_error);
-            float heading_scale_factor = cos(to_rad(reduce_negative_180_to_180(desired_heading - chassis.get_absolute_heading()))); // Cosine scaling optimization
+            float heading_scale_factor = hold_heading ? 1 : cos(to_rad(reduce_negative_180_to_180(desired_heading - chassis.get_absolute_heading()))); // Cosine scaling optimization
             drive_output *= heading_scale_factor;
 
             // Lock heading when robot is close to target
-            if (drive_error < constants.drive_cutoff) {
+            if (!hold_heading && drive_error < constants.drive_cutoff) {
                 if (!heading_locked) {
                     locked_heading = reversed_heading;
                     heading_locked = true;
@@ -143,7 +155,7 @@ void Chassis::drive_to_point(float X_position, float Y_position, drive_to_point_
                 heading_error = reduce_negative_180_to_180(locked_heading - chassis.get_absolute_heading());
             }
 
-            if (p.direction == vex::directionType::undefined) heading_error = reduce_negative_90_to_90(heading_error);
+            if (!hold_heading && p.direction == vex::directionType::undefined) heading_error = reduce_negative_90_to_90(heading_error);
 
             float heading_output = chassis.pid_2.compute(heading_error);
 

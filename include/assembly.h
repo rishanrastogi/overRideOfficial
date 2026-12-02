@@ -63,6 +63,20 @@ public:
      */
     static void arm_auto_clamp();
 
+    /**
+     * @brief For autons: moves both sides of the six bar together.
+     * Like the old sixbar_left/sixbar_right spinFor pair, but if the arm gets blocked
+     * (floor, goal, hard stop) it stops pushing instead of stalling and overheating:
+     * a blocked lower lets go (coast), a blocked lift holds where it is.
+     * Also gives up after a timeout so a move can never hang the auton.
+     * @param revs How far to move (motor revs). Positive = up, negative = down.
+     * @param volts How fast to move, same numbers the autons used before.
+     * @param wait True waits for the move to finish before the auton continues. False (default) moves in the background.
+     */
+    static void sixbar_move(double revs, double volts, bool wait = false);
+    /** @brief Stops watching the current six bar move (does not stop the motors). Called when an auton ends early or driver control starts. */
+    static void sixbar_cancel();
+
     /** @brief Starts auto-clamp in the background: closes the claw when something reaches the clamp. Used in autons. */
     void start_auto_clamp();
     /** @brief Stops auto-clamp. Called when driver control starts. */

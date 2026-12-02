@@ -37,6 +37,7 @@ void user_control(void) {
 
     // Auto-clamp is for autons only; switch it off for driver
     assembly.stop_auto_clamp();
+    assembly.sixbar_cancel();  // driver takes over the six bar
 
     // If auton was cut off by the field, stop the live position display
     auton_scr->stop_odom_display();

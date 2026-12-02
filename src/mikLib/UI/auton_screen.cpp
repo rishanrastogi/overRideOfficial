@@ -61,9 +61,12 @@ void UI_auton_screen::start_auton() {
     if (!robot_is_calibrated) {
         queue_autons(true, false);
     }
+    auto_start_time = Brain.Timer.time(vex::timeUnits::msec);
+    auto_end_time = 0;
     start_odom_display();
     queue_autons(false, false);
-    stop_odom_display();
+    auto_end_time = Brain.Timer.time(vex::timeUnits::msec);
+    // Keep showing coordinates after the auton; user_control() stops it when driver starts
 }
 
 void UI_auton_screen::start_odom_display() {
@@ -73,12 +76,15 @@ void UI_auton_screen::start_odom_display() {
         char line[32];
         while (true) {
             // The controller screen only takes one update every ~50 ms, so write one row per cycle
-            snprintf(line, sizeof(line), "X: %-16.2f", chassis.get_X_position());
+            // Row 1: auton time, counts up while running and freezes when the auton ends
+            float end = auton_scr->auto_end_time > 0 ? auton_scr->auto_end_time : Brain.Timer.time(vex::timeUnits::msec);
+            snprintf(line, sizeof(line), "Time: %-13.2f", (end - auton_scr->auto_start_time) / 1000.0f);
             Controller.Screen.setCursor(1, 1);
             Controller.Screen.print(line);
             vex::task::sleep(50);
 
-            snprintf(line, sizeof(line), "Y: %-16.2f", chassis.get_Y_position());
+            // Row 2: X and Y share a row so everything fits on the 3-row screen
+            snprintf(line, sizeof(line), "X:%7.2f Y:%7.2f", chassis.get_X_position(), chassis.get_Y_position());
             Controller.Screen.setCursor(2, 1);
             Controller.Screen.print(line);
             vex::task::sleep(50);
@@ -104,9 +110,12 @@ void UI_auton_screen::start_auton_test() {
         auton_scr->auto_running = true;
         auton_scr->start_odom_display();
         auton_scr->auto_start_time = Brain.Timer.time(vex::timeUnits::msec);
+        auton_scr->auto_end_time = 0;
         assembly.start_auto_clamp();
         auton_scr->queue_autons(false, false);
-        auton_scr->stop_odom_display();
+        auton_scr->auto_end_time = Brain.Timer.time(vex::timeUnits::msec);
+        // Coordinates stay on the controller after the auton finishes.
+        // They stop when B goes back to the selector, another auton starts, or driver control starts.
         assembly.stop_auto_clamp();
 
         auton_scr->auto_running = false;
@@ -120,42 +129,25 @@ void UI_auton_screen::start_auton_test() {
 void UI_auton_screen::exit_auton_task() {
     controller_scr_input = vex::task([](){
     auton_scr->input_overlay = true;
-    bool user_ctrl_enabled = false;
     while (auton_scr->input_overlay) {
         if (!auton_scr->auto_running && auton_scr->end_card) {
-            if (auton_scr->odom_display) {
-                if (!user_ctrl_enabled) {
-                    enable_user_control();
-                    user_ctrl_enabled = true;
-                }
-                Controller.Screen.setCursor(1, 1);
-                Controller.Screen.print(("Theta: " + to_string_float(chassis.get_absolute_heading())).c_str());
-                Controller.Screen.setCursor(2, 1);
-                Controller.Screen.print(("X: "+ to_string_float(chassis.get_X_position())).c_str());
-                Controller.Screen.setCursor(3, 1);
-                Controller.Screen.print(("Y: " + to_string_float(chassis.get_Y_position())).c_str());
-            } else {
-                Controller.Screen.setCursor(1, 1);
-                Controller.Screen.print("    Auton Finished");
-                Controller.Screen.setCursor(2, 1);
-                Controller.Screen.print(("   " + to_string_float(((Brain.Timer.time(vex::timeUnits::msec) - auton_scr->auto_start_time ) / 1000.0f), 3) + " sec elapsed").c_str());
-                Controller.Screen.setCursor(3, 1);
-                Controller.Screen.print("     Control Enabled");
-                enable_user_control();
-                auton_scr->end_card = false;
-            }
+            // Auton is over: the coordinate display keeps running on the controller, just give driver control back
+            enable_user_control();
+            auton_scr->end_card = false;
         }
         if (btnB_new_press(Controller.ButtonB.pressing())) {
             if (!auton_scr->auto_running) {
                 auton_scr->end_card = false;
+                auton_scr->stop_odom_display();  // back to the selector, it needs the controller screen
                 auton_scr->restart_controller_overlay();
                 disable_user_control(true);
             } else {
                 auton_scr->auto_running = false;
                 auton_scr->end_card = true;
                 auton_scr->auton_run.stop();
-                auton_scr->stop_odom_display();
+                auton_scr->auto_end_time = Brain.Timer.time(vex::timeUnits::msec);
                 assembly.stop_auto_clamp();  // auton cancelled with B
+                assembly.sixbar_cancel();
             }
         }
         task::sleep(50);
@@ -442,7 +434,9 @@ void UI_auton_screen::start_time_limit() {
                     chassis.stop_drive(vex::brakeType::hold);
                     chassis.set_brake_type(vex::brakeType::coast); 
                     auton_scr->auton_run.stop();
+                    auton_scr->auto_end_time = Brain.Timer.time(vex::timeUnits::msec);
                     assembly.stop_auto_clamp();  // auton cut off by time cap
+                    assembly.sixbar_cancel();
                     auton_scr->auto_running = false;
                 }
             }
@@ -723,6 +717,7 @@ void UI_auton_screen::disable_controller_overlay() {
 }
 
 void UI_auton_screen::enable_controller_overlay() {
+    stop_odom_display();  // the selector needs the controller screen
     disable_user_control(true);
 
     auto toggle_blue_red = [this](){
