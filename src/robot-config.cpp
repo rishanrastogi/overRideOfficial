@@ -73,6 +73,9 @@ vex::aivision::colordesc Assembly::blue_toggle(3, 87, 150, 249, 40,1);
 vex::aivision::colordesc Assembly::yellow_toggle(1, 163, 171, 154, 40, 1);
 vex::aivision Assembly::ai_vision(PORT9, red_toggle, blue_toggle, yellow_toggle);
 
+// Pin-finding AI Vision sensor: detects every AI classification from the loaded model
+vex::aivision Assembly::pin_vision(PORT2, vex::aivision::ALL_AIOBJS);
+
 Assembly assembly;
 Constants constants;
 vex::competition Competition;

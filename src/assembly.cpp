@@ -160,8 +160,8 @@ void Assembly::sixBarControl(){
     }
 
     if (Controller.ButtonR1.pressing()) {
-        sixbar_left.spin(fwd, 9, volt);
-        sixbar_right.spin(reverse, 9, volt);
+        sixbar_left.spin(fwd, 8, volt);
+        sixbar_right.spin(reverse, 8, volt);
     } 
     else if (Controller.ButtonR2.pressing()) {
         // Lowering speed (volts): lower = slower. Gravity helps, so keep this small.
@@ -215,6 +215,32 @@ void Assembly::flip_toggle_to_blue() {
     toggle.stop();
 }
 
+
+// ---------------- Pin alignment test (AI Vision on port 2) ----------------
+// The sensor image is 320 px wide, so the middle is x = 160.
+static const int pin_image_center_x   = 160;
+static const int pin_aligned_tol_px   = 10;   // within this many px of center counts as ALIGNED
+static const int pin_test_loop_ms     = 100;  // how often to sample and print
+
+// Prints LEFT / RIGHT / ALIGNED for the biggest thing the sensor sees. Run in a task, never returns.
+void Assembly::test_pin_alignment() {
+    while (true) {
+        int count = pin_vision.takeSnapshot(vex::aivision::ALL_AIOBJS);
+        if (count > 0 && pin_vision.objects[0].exists) {
+            int cx = pin_vision.objects[0].centerX;
+            int offset = cx - pin_image_center_x;   // negative = pin is left of the sensor's center
+            const char* where = "ALIGNED";
+            if (offset < -pin_aligned_tol_px)     where = "LEFT";
+            else if (offset > pin_aligned_tol_px) where = "RIGHT";
+            printf("pin %s  id=%d  centerX=%d  offset=%d  w=%d  score=%d\n",
+                   where, (int)pin_vision.objects[0].id, cx, offset,
+                   (int)pin_vision.objects[0].width, (int)pin_vision.objects[0].score);
+        } else {
+            printf("no pin\n");
+        }
+        vex::task::sleep(pin_test_loop_ms);
+    }
+}
 
 // ---------------- Six bar moves for autons ----------------
 // sixbar_move() starts both sides moving, then watches them (in the background, or inline if wait = true).

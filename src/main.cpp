@@ -10,6 +10,11 @@ static int run_UI() {
     return 0;
 }
 
+static int run_pin_test() {
+    Assembly::test_pin_alignment();
+    return 0;
+}
+
 void pre_auton() {
     init({
         // Running the auton selector on the controller disables user control,
@@ -62,6 +67,12 @@ int main() {
     Competition.drivercontrol(user_control);
 
     pre_auton();
+
+    // Pin vision test: prints LEFT/RIGHT/ALIGNED to the terminal. Set to false when done testing.
+    const bool run_pin_vision_test = true;
+    if (run_pin_vision_test) {
+        task pin_test(run_pin_test);
+    }
 
     while (true) {
         task::sleep(100);

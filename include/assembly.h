@@ -88,6 +88,11 @@ public:
     static vex::aivision::colordesc yellow_toggle;
     static vex::aivision ai_vision;
 
+    // AI Vision on port 2, used to find pins (needs the Override model loaded in the AI Vision Utility).
+    static vex::aivision pin_vision;
+    /** @brief Test only: loops forever, printing to the terminal whether the biggest AI object is LEFT, RIGHT or ALIGNED. Run it in a task. */
+    static void test_pin_alignment();
+
     /** @brief For autons: flips the toggle until the camera sees red. */
     void flip_toggle_to_red();
     /** @brief For autons: flips the toggle until the camera sees blue. */
