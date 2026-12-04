@@ -68,7 +68,7 @@ mik::motor Assembly::toggle(PORT6, false, green_18_1, "toggle_motor");
 vex::distance Assembly::clamp_distance(PORT7);
 
 // id, red, green, blue, hue range, saturation range
-vex::aivision::colordesc Assembly::red_toggle(2, 223, 73, 186, 40, 1);
+vex::aivision::colordesc Assembly::red_toggle(2, 239, 53, 92, 10, 0.2);
 vex::aivision::colordesc Assembly::blue_toggle(3, 87, 150, 249, 40,1);
 vex::aivision::colordesc Assembly::yellow_toggle(1, 163, 171, 154, 40, 1);
 vex::aivision Assembly::ai_vision(PORT9, red_toggle, blue_toggle, yellow_toggle);

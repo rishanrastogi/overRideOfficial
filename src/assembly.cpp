@@ -177,8 +177,8 @@ void Assembly::sixBarControl(){
     }
 
     if (Controller.ButtonR1.pressing()) {
-        sixbar_left.spin(fwd, 8, volt);
-        sixbar_right.spin(reverse, 8, volt);
+        sixbar_left.spin(fwd, 9.5, volt);
+        sixbar_right.spin(reverse, 9.5, volt);
     } 
     else if (Controller.ButtonR2.pressing()) {
         // Lowering speed (volts): lower = slower. Gravity helps, so keep this small.
@@ -205,10 +205,20 @@ void Assembly::toggleControl(){
 }
 
 // Smallest bounding box that counts as the toggle, tuned so stray specks of color are ignored.
-static const int toggle_min_area = 35000;
+static const int toggle_min_area = 25000;
 
 // Max time a toggle flip may spin before giving up and moving on with the auton.
 static const int toggle_flip_timeout_ms = 1500;
+
+// Shows what the camera saw when a toggle flip ended, so field problems can be diagnosed.
+// Brain screen bottom line: result, how many objects of that color, and the size of the biggest.
+// Rumbles the controller if the flip timed out (camera never saw the color big enough).
+static void report_toggle_flip(const char* color, vex::aivision::colordesc& desc, bool timed_out) {
+    int count = Assembly::ai_vision.takeSnapshot(desc, 6);
+    int area = count > 0 ? Assembly::ai_vision.objects[0].width * Assembly::ai_vision.objects[0].height : 0;
+    Brain.Screen.printAt(10, 230, "toggle %s: %s count=%d area=%d (need %d)      ", color, timed_out ? "TIMEOUT" : "ok", count, area, toggle_min_area);
+    if (timed_out) Controller.rumble("---");
+}
 
 //Spins the toggle until the camera sees red, then stops and holds.
 void Assembly::flip_toggle_to_red() {
@@ -219,6 +229,7 @@ void Assembly::flip_toggle_to_red() {
         vex::task::sleep(20);
     }
     toggle.stop();
+    report_toggle_flip("red", red_toggle, flip_timer.time(msec) >= toggle_flip_timeout_ms);
 }
 
 // Spins the toggle until the camera sees blue, then stops and holds
@@ -230,6 +241,7 @@ void Assembly::flip_toggle_to_blue() {
         vex::task::sleep(20);
     }
     toggle.stop();
+    report_toggle_flip("blue", blue_toggle, flip_timer.time(msec) >= toggle_flip_timeout_ms);
 }
 
 
