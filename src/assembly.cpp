@@ -103,7 +103,10 @@ void Assembly::control() {
 static const double lift_bump_detect_mm = 40;    // object must be this close to count as "in the claw" (mm)
 static const double lift_bump_revs      = 0.08;  // how far to raise the lift (motor revs, same units as autons)
 static const double lift_bump_volts     = 12;     // how hard to raise it
+static const int    lift_bump_delay_ms = 200;    // wait this long after clamping before lifting
 static bool lift_bump_active = false;            // true while the bump is moving; R1/R2 cancel it
+static bool lift_bump_pending = false;           // true while waiting out the delay after a clamp
+static uint32_t lift_bump_start_time = 0;        // when the clamp happened (ms)
 
 static void start_lift_bump() {
     Assembly::sixbar_left.spinFor(fwd, lift_bump_revs, rev, lift_bump_volts, volt, false);
@@ -139,7 +142,21 @@ void Assembly::clawControl() {
     if (was_open && !claw_is_open()) {
         bool in_claw = clamp_distance.isObjectDetected() &&
                        clamp_distance.objectDistance(vex::distanceUnits::mm) <= lift_bump_detect_mm;
-        if (in_claw) start_lift_bump();
+        if (in_claw) {
+            lift_bump_pending = true;
+            lift_bump_start_time = vex::timer::system();
+        }
+    }
+
+    // Cancel the pending bump if the claw reopened or the driver moves the lift
+    if (lift_bump_pending) {
+        bool driver_input = Controller.ButtonR1.pressing() || Controller.ButtonR2.pressing();
+        if (claw_is_open() || driver_input) {
+            lift_bump_pending = false;
+        } else if (vex::timer::system() - lift_bump_start_time >= (uint32_t)lift_bump_delay_ms) {
+            lift_bump_pending = false;
+            start_lift_bump();
+        }
     }
 
     prev_up = up;
@@ -160,8 +177,8 @@ void Assembly::sixBarControl(){
     }
 
     if (Controller.ButtonR1.pressing()) {
-        sixbar_left.spin(fwd, 9, volt);
-        sixbar_right.spin(reverse, 9, volt);
+        sixbar_left.spin(fwd, 8, volt);
+        sixbar_right.spin(reverse, 8, volt);
     } 
     else if (Controller.ButtonR2.pressing()) {
         // Lowering speed (volts): lower = slower. Gravity helps, so keep this small.
