@@ -232,8 +232,8 @@ std::string red_far_two_goalpin(bool calibrate, auto_variation var, bool get_nam
         return "";
     }
     assembly.toggle.setVelocity(100,percent);
-    assembly.flip_toggle_to_blue();
-    assembly.toggle.spinFor(1,rev);
+    assembly.flip_toggle_to_red();
+    // assembly.toggle.spinFor(1,rev);
     assembly.sixbar_left.spinFor(fwd, 0.20, rev, 6, volt, false);
     assembly.sixbar_right.spinFor(reverse, 0.20, rev, 6, volt, false);
     chassis.drive_distance(7.25);

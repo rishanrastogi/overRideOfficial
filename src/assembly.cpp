@@ -216,7 +216,7 @@ static const int toggle_flip_timeout_ms = 1500;
 static void report_toggle_flip(const char* color, vex::aivision::colordesc& desc, bool timed_out) {
     int count = Assembly::ai_vision.takeSnapshot(desc, 6);
     int area = count > 0 ? Assembly::ai_vision.objects[0].width * Assembly::ai_vision.objects[0].height : 0;
-    Brain.Screen.printAt(10, 230, "toggle %s: %s count=%d area=%d (need %d)      ", color, timed_out ? "TIMEOUT" : "ok", count, area, toggle_min_area);
+    Brain.Screen.printAt(10, 230, true, "toggle %s: %s count=%d area=%d (need %d)      ", color, timed_out ? "TIMEOUT" : "ok", count, area, toggle_min_area);
     if (timed_out) Controller.rumble("---");
 }
 
